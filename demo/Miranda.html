@@ -1,0 +1,73 @@
+<!doctype html><meta charset=utf-8><title>MIRANDADRUMTRANSCRIBER</title>
+<style>body{background:#10141c;color:#ecf2ff;font:16px system-ui;margin:6vw auto;width:90%;max-width:1140px}b,small{color:#57e5bd}section{background:#191f2c;padding:24px;border-radius:18px;margin:24px 0}button,input,select{background:#293244;color:white;border:0;border-radius:7px;padding:11px;margin:4px}button{cursor:pointer}button:hover,#play{background:#57e5bd;color:#10141c}canvas{width:100%;cursor:crosshair}p{color:#abb8cc}input[type=number]{width:70px}</style>
+<b>◩ MIRANDADRUMTRANSCRIBER</b>　<small>LAB / 0.1</small>
+<h1>Revisão de bateria</h1>
+<p>Abra uma bateria isolada em WAV ou MP3. Análise experimental de até 60 s. A demonstração usa notas programadas.</p>
+<input type=file id=file accept=".mp3,.wav"><span id=statusText>Demo · 84 BPM</span>
+<section><button id=play>▶ Tocar / pausar</button>
+<select id=mode><option>Notas</option><option>Original</option><option>Ambos</option></select>
+<button id=prev>←</button><span id=bar></span><button id=next>→</button>
+<label>BPM <input id=bpm type=number value=84 min=30 max=300></label>
+<canvas width=1024 height=240 id=grid></canvas>
+<p>Clique para inserir ou remover uma nota. Verde e amarelo indicam força relativa do ataque. Azul indica edição manual. Grade em 4/4.</p>
+<button id=undo>Desfazer</button><button id=redo>Refazer</button><button id=save>↓ MIDI para REAPER</button></section>
+<script>
+function detect(x,s){
+ let out=[],old=[0,0,0],last=[-1,-1,-1],low=0,mid=0,a=1-Math.exp(-900/s),b=1-Math.exp(-18000/s),frames=[]
+ for(let i=0;i<x.length;i+=Math.round(s*.01)){
+ let e=[0,0,0]
+ for(let j=i;j<Math.min(x.length,i+Math.round(s*.01));j++){
+ low+=a*(x[j]-low);mid+=b*(x[j]-mid)
+ e[0]+=low*low;e[1]+=(mid-low)**2;e[2]+=(x[j]-mid)**2}
+ frames.push(e.map((v,k)=>{let d=Math.max(0,Math.sqrt(v)-old[k]);old[k]=Math.sqrt(v);return d}))
+ }
+ for(let k=0;k<3;k++){
+ let peak=Math.max(...frames.map(f=>f[k]))
+ frames.forEach((e,i)=>{let v=e[k]/peak,t=i*Math.round(s*.01)/s
+ if(v>.23&&e[k]>=(frames[i-1]?.[k]||0)&&e[k]>(frames[i+1]?.[k]||0)&&t-last[k]>.055){out.push([t,k,Math.round(45+80*v),v]);last[k]=t}})
+ }return out
+}
+function midi(notes,bpm){
+ let bytes=[],vl=n=>{let q=[n&127];while(n>>=7)q.unshift(128|(n&127));return q},us=Math.round(60000000/bpm),p=0
+ bytes.push(0,255,81,3,us>>16,us>>8&255,us&255)
+ notes.flatMap(([t,k,v])=>[0,1].map(i=>[Math.round(t*bpm*8)+i*24,[36,38,42][k],i?0:v])).sort((a,b)=>a[0]-b[0]).forEach(([t,n,v])=>{bytes.push(...vl(t-p),153,n,v);p=t})
+ bytes.push(0,255,47,0);let l=bytes.length
+ return new Uint8Array([77,84,104,100,0,0,0,6,0,0,0,1,1,224,77,84,114,107,0,l>>16,l>>8&255,l&255,...bytes])
+}
+let notes=[],page=0,buf,ctx,start,offset=0,historyBack=[],forward=[],g=grid.getContext('2d'),tempo=()=>Math.min(300,Math.max(30,+bpm.value||84)),len=()=>240/tempo()
+for(let i=0;i<32;i++)notes.push([i*30/84,2,65,1],...(i%2?[]:[[i*30/84,i%4?1:0,110,1]]))
+function draw(t=offset){
+ bar.textContent=' Compasso '+(page+1)
+ g.clearRect(0,0,1024,240);g.font='17px system-ui'
+ ;['Bumbo','Caixa','Chimbal'].forEach((name,k)=>{g.fillStyle='#dae6ff';g.fillText(name,4,200-k*70)
+ for(let i=0;i<16;i++){g.fillStyle=i%4?'#242e41':'#35435a';g.fillRect(110+i*56,165-k*70,52,60)}})
+ for(let [time,k,v,c] of notes){let x=time/len()-page;if(x>=0&&x<1){g.fillStyle=c<0?'#68aaff':c>.55?'#57e5bd':'#ffd275';g.fillRect(110+x*896,216-k*70-v*.36,14,v*.36)}}
+ g.fillStyle='white';g.fillRect(110+(t/len()-page)*896,10,2,220)
+}
+function stop(){if(ctx){ctx.close();ctx=null}}
+function seek(n){stop();page=Math.max(0,n);offset=page*len();draw()}
+prev.onclick=()=>seek(page-1);next.onclick=()=>seek(page+1);bpm.onchange=()=>seek(0)
+grid.onclick=e=>{let i=Math.floor((e.offsetX*1024/grid.clientWidth-110)/56),k=2-Math.floor((e.offsetY*240/grid.clientHeight-25)/70)
+if(i<0||i>15||k<0||k>2)return
+stop();historyBack.push(notes);forward=[]
+let n=notes.filter(([t,r])=>r!==k||Math.floor(t/len()*16)!==page*16+i)
+if(n.length===notes.length)n.push([(page+i/16)*len(),k,100,-1]);notes=n;draw()}
+function swap(a,b){if(a.length){stop();b.push(notes);notes=a.pop();draw()}}
+undo.onclick=()=>swap(historyBack,forward);redo.onclick=()=>swap(forward,historyBack)
+file.onchange=async()=>{stop();let ac=new AudioContext()
+try{let audio=await ac.decodeAudioData(await file.files[0].arrayBuffer());buf=audio;notes=detect(buf.getChannelData(0).subarray(0,60*buf.sampleRate),buf.sampleRate);historyBack=[];forward=[];statusText.textContent=notes.length+' ataques candidatos · ajuste o BPM';seek(0)}catch{statusText.textContent='Erro ao ler áudio'}finally{ac.close()}}
+play.onclick=()=>{
+if(ctx){offset+=ctx.currentTime-start;stop();return}
+if(!buf&&mode.selectedIndex===1)return alert('Abra um áudio primeiro')
+let ac=ctx=new AudioContext();start=ac.currentTime+.05
+let end=buf?Math.min(buf.duration,60):Math.max(120*8/84,...notes.map(n=>n[0]+.2))
+if(offset>=end)offset=0
+if(buf&&mode.selectedIndex){let src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);src.start(start,offset,end-offset)}
+if(mode.selectedIndex!==1)for(let [t,k,v] of notes)if(t>=offset){
+let o=ac.createOscillator(),gain=ac.createGain(),at=start+t-offset
+o.frequency.value=[65,220,5200][k];o.type=k===1?'triangle':'sine';gain.gain.setValueAtTime(v/650,at);gain.gain.exponentialRampToValueAtTime(.0001,at+.15);o.connect(gain).connect(ac.destination);o.start(at);o.stop(at+.16)}
+function tick(){if(ctx!==ac)return;let t=Math.max(0,offset+ac.currentTime-start);if(t>=end)return seek(0);page=Math.floor(t/len());draw(t);requestAnimationFrame(tick)}tick()}
+document.onkeydown=e=>{if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();if(!e.repeat)play.click()}}
+save.onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([midi(notes,tempo())]));a.download='Miranda.mid';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+draw()
+</script>
