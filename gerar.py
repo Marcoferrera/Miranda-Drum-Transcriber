@@ -82,7 +82,9 @@ def read_detections(path, bpm, origin, bars, allow_negative=False):
                     row.update(compasso=step // 16 + 1, semicolcheia=step % 16 + 1)
             except (ValueError, OverflowError):
                 warnings.append("tempo_invalido")
-            if mapped not in KIT:
+            if mapped == "chimbal_incerto":
+                warnings.append("chimbal_sem_articulacao_confirmada")
+            elif mapped not in KIT:
                 warnings.append("peca_nao_suportada")
             try:
                 if not 1 <= int(row["velocidade"]) <= 127:
@@ -111,7 +113,15 @@ def read_review(path):
         reader = csv.DictReader(f)
         if not set(REVIEW).issubset(reader.fieldnames or []):
             raise ValueError("Use o cabeçalho do arquivo revisao.csv gerado pelo programa.")
-        return [{field: row[field] or "" for field in REVIEW} for row in reader]
+        rows = [{field: row[field] or "" for field in REVIEW} for row in reader]
+    for row in rows:
+        if row["peca"].strip().lower() == "chimbal_incerto" and row["acao"].strip().lower() == "manter":
+            row["acao"] = "revisar"
+            warning = "chimbal_sem_articulacao_confirmada"
+            warnings = list(filter(None, row["aviso"].split("|")))
+            if warning not in warnings:
+                row["aviso"] = "|".join([*warnings, warning])
+    return rows
 
 
 def extract(rows, bars):
@@ -145,9 +155,6 @@ def vlen(n):
 
 
 def midi_bytes(hits, bpm, bars):
-    if any(h.piece=="chimbal_incerto" for h in hits):
-        from midi_fonte import write_midi,PPQ as RAW_PPQ
-        return write_midi([(h.step*(RAW_PPQ//4),h.piece,h.velocity) for h in hits],bpm,bars*4*RAW_PPQ)
     microseconds = round(Fraction(60000000) / bpm)
     events = [(0, 0, b"\xff\x51\x03" + microseconds.to_bytes(3,"big")),
               (0, 1, b"\xff\x58\x04\x04\x02\x18\x08")]
