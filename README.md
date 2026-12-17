@@ -1,10 +1,16 @@
 # Miranda Drum Transcriber
 
-Protótipo local para transformar gravações de bateria em **MIDI editável e partitura convencional**. Primeiro foco: bumbo, caixa e chimbal. Esta edição contém uma demo HTML e a bancada experimental em Python.
+Protótipo local para transformar gravações de bateria em **MIDI editável e partitura convencional**. Primeiro foco: bumbo, caixa e chimbal. A main contém a prévia Studio para Windows, a demo HTML histórica e a bancada experimental em Python.
 
 ![Quatro compassos de referência: envelope ilustrativo, eventos MIDI e pauta esquemática](docs/imagens/fluxo-quatro-compassos.svg)
 
 *A imagem representa um gabarito sintético de 33 ataques. Não é captura do aplicativo nem resultado de detecção em uma música.*
+
+## Comece aqui
+
+- **[Continue o desenvolvimento](docs/CONTINUAR.md)** - estado atual, acesso ao código, último build e próxima tarefa. Assistentes de código devem ler [AGENTS.md](AGENTS.md).
+- **[Abra o Studio](ABRIR-PRIMEIRO.md)** - execução da versão de código completo. O [build Windows x64 validado](https://github.com/Marcoferrera/Miranda-Drum-Transcriber/actions/runs/50180040318) está em Actions (artefato temporário, não release).
+- **Código-fonte completo:** use Code > Download ZIP, `git clone https://github.com/Marcoferrera/Miranda-Drum-Transcriber.git` ou [editar no navegador](https://github.dev/Marcoferrera/Miranda-Drum-Transcriber).
 
 ## Experimente
 
@@ -33,9 +39,9 @@ Confira `batidas.mid`, `partitura.musicxml`, `tablatura.txt`, `revisao.csv` e `r
 
 O código Python da bancada está sob [Apache-2.0](LICENSE). A demo HTML é disponibilizada para avaliação nesta edição; a licença da bancada não é declarada para ela. A fonte Noto Music tem licença [SIL OFL](fontes/LICENCA-NOTO.txt). O aviso da fonte Bitstream Vera, fornecida pelo ReportLab quando instalado separadamente, está em [licencas/](licencas/bitstream-vera-license.txt). O gabarito é sintético. Não há gravações privadas, pesos de modelos nem sessões REAPER neste repositório.
 
-## Candidata unificada: Miranda Studio
+## Prévia unificada: Miranda Studio
 
-Nesta cópia de desenvolvimento, abra [ABRIR-PRIMEIRO.md](ABRIR-PRIMEIRO.md).
+Para desenvolver a prévia, abra [ABRIR-PRIMEIRO.md](ABRIR-PRIMEIRO.md).
 O Studio usa o motor Python local para revisar e exportar; a demo HTML original continua independente.
 O guia de [decisão de plataforma](docs/DECISAO-PLATAFORMA.md) separa o produto Windows,
 o adaptador REAPER e a futura opção Android.
