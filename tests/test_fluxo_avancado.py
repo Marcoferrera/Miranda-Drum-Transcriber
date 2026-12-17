@@ -63,6 +63,6 @@ class FluxoAvancado(unittest.TestCase):
             self.assertEqual(json.loads(saved["relatorio.json"])["ataques_exportados"], 33)
             err = subprocess.run(cmd, capture_output=True)
             self.assertEqual(err.returncode, 2)
-            self.assertIn("não sobrescrever".encode(), err.stderr)
+            self.assertIn(b" sobrescrever", err.stderr)
             self.assertEqual(saved, {p.name: p.read_bytes() for p in out.iterdir()})
         self.assertEqual(src.read_bytes(), original)

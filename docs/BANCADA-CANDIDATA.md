@@ -10,6 +10,7 @@ O roteiro não transforma a candidata em versão estável.
 - `python tests/browser_studio.py`: Chromium, entrada por teclado, foco/edição/desfazer, consentimento de exportação parcial, ZIP, salvar/reabrir, reimportar MIDI, sincronizar áudio e adaptar a 390 px. Axe é opcional, não certificação.
 - Gabarito de quatro compassos: 33 eventos (9 bumbos, 8 caixas, 16 chimbais). Importar e exportar esse MIDI devolve os mesmos bytes no teste. Não é teste de precisão de áudio.
 - Caso de fronteira: tempo 1 em 1 s, evento em 0,950 s não entra no primeiro tempo; eventos simultâneos de peças diferentes são preservados. CSV de origem e pasta de saída preexistente vencem a regressão sem sobrescrita.
+- Recompilação Linux com PyInstaller em ambiente isolado: extraí o ZIP e conferi WAV silencioso, gabarito de 33 eventos, reimportação MIDI, MusicXML e dois PDFs pelo binário. Não comprova Windows.
 - Build Windows: o CI só deve publicar como artefato de teste se o executável do ZIP extraído abrir a interface e processar o WAV sintético, reimportar o MIDI e salvar MusicXML e PDFs. Consulte o status real de Actions; a receita, sozinha, não é evidência de compilação.
 
 ## Ensaio com áudio real já gravado, sem equipamento físico
