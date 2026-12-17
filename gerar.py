@@ -82,7 +82,9 @@ def read_detections(path, bpm, origin, bars, allow_negative=False):
                     row.update(compasso=step // 16 + 1, semicolcheia=step % 16 + 1)
             except (ValueError, OverflowError):
                 warnings.append("tempo_invalido")
-            if mapped not in KIT:
+            if mapped == "chimbal_incerto":
+                warnings.append("chimbal_sem_articulacao_confirmada")
+            elif mapped not in KIT:
                 warnings.append("peca_nao_suportada")
             try:
                 if not 1 <= int(row["velocidade"]) <= 127:
@@ -111,7 +113,15 @@ def read_review(path):
         reader = csv.DictReader(f)
         if not set(REVIEW).issubset(reader.fieldnames or []):
             raise ValueError("Use o cabeçalho do arquivo revisao.csv gerado pelo programa.")
-        return [{field: row[field] or "" for field in REVIEW} for row in reader]
+        rows = [{field: row[field] or "" for field in REVIEW} for row in reader]
+    for row in rows:
+        if row["peca"].strip().lower() == "chimbal_incerto" and row["acao"].strip().lower() == "manter":
+            row["acao"] = "revisar"
+            warning = "chimbal_sem_articulacao_confirmada"
+            warnings = list(filter(None, row["aviso"].split("|")))
+            if warning not in warnings:
+                row["aviso"] = "|".join([*warnings, warning])
+    return rows
 
 
 def extract(rows, bars):
@@ -145,9 +155,6 @@ def vlen(n):
 
 
 def midi_bytes(hits, bpm, bars):
-    if any(h.piece=="chimbal_incerto" for h in hits):
-        from midi_fonte import write_midi,PPQ as RAW_PPQ
-        return write_midi([(h.step*(RAW_PPQ//4),h.piece,h.velocity) for h in hits],bpm,bars*4*RAW_PPQ)
     microseconds = round(Fraction(60000000) / bpm)
     events = [(0, 0, b"\xff\x51\x03" + microseconds.to_bytes(3,"big")),
               (0, 1, b"\xff\x58\x04\x04\x02\x18\x08")]
@@ -213,20 +220,22 @@ def tab_pdf(path, grid, title, bpm):
         for k, cell in enumerate(grid[page*8:(page+1)*8]):
             x, y = 40 + (k % 2) * 263, h - 183 - (k // 2) * 144
             c.setFillColor(colors.HexColor("#edf4ef"))
-            c.roundRect(x, y - 91, 251, 115, 8, stroke=0, fill=1)
+            c.roundRect(x, y - 112, 251, 136, 8, stroke=0, fill=1)
             c.setFillColor(colors.HexColor("#153d33"))
             c.setFont("TabBold", 11)
             c.drawString(x + 10, y + 7, f"COMPASSO {page*8 + k + 1:02}")
             c.setStrokeColor(colors.HexColor("#aec8b7"))
             for beat in range(5):
                 px = x + 43 + beat * 48
-                c.line(px, y - 80, px, y - 5)
+                c.line(px, y - 106, px, y - 5)
             c.setFont("TabBold", 9)
             c.setFillColor(colors.HexColor("#35564b"))
             for s, label in enumerate("1e+a2e+a3e+a4e+a"):
                 c.drawCentredString(x + 49 + s * 12, y - 15, label)
             for line, (piece, marks) in enumerate(cell.items()):
-                yy = y - 36 - line*18
+                yy = y - 28 - line * 9
+                c.setFont("TabBold", 8)
+                c.setFillColor(colors.HexColor("#35564b"))
                 c.drawString(x + 10, yy, KIT[piece][3])
                 for s, mark in enumerate(marks):
                     c.setFillColor(colors.HexColor("#143c31" if mark != "-" else "#648578"))

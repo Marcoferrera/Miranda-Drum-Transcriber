@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="studio-token" content="__STUDIO_TOKEN__">
+<title>Miranda Drum Transcriber Studio</title>
+<link rel="stylesheet" href="/studio.css">
+<script defer src="/studio.js"></script>
+</head>
+<body>
+<a href="#conteudo" class="skip">Pular para o conteúdo</a>
+<header class="bar">
+ <div class="identity"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span>Miranda <b>Studio</b></span></div>
+ <span class="local">● <span>Modo local</span></span>
+</header>
+<main id="conteudo" tabindex="-1">
+  <div class="hero">
+   <div><p class="overline">BANCADA DE TRANSCRIÇÃO / PRÉVIA</p>
+    <h1>Da batida<br>à partitura<span>.</span></h1>
+    <p>Abra um WAV de bateria isolada, confira as batidas e exporte a escrita. Comece pelo exemplo se quiser conhecer o fluxo sem usar seu áudio.</p>
+   </div>
+   <aside class="hero-card"><div class="kicker">PRIMEIRO TESTE</div><strong>4 compassos<br>33 batidas conhecidas</strong><p>Exemplo sintético para validar a escrita, não o detector de áudio.</p><button id="example" class="primary" type="button">Abrir exemplo</button></aside>
+  </div>
+  <div class="work">
+   <section class="panel input-panel" aria-labelledby="entrada-titulo">
+    <div class="step"><span>01</span><div><h2 id="entrada-titulo">Entrada</h2><p>Áudio, eventos ou uma sessão salva.</p></div></div>
+    <form id="source-form">
+     <label for="type">Tipo de entrada</label>
+     <select id="type"><option value="wav">Bateria isolada · WAV</option><option value="csv">Eventos em segundos · CSV</option><option value="session">Sessão anterior · JSON</option></select>
+     <label for="file">Arquivo local</label>
+     <input type="file" id="file" accept=".wav,audio/wav" required>
+     <p id="file-help" class="hint">WAV PCM, até 3 min e 96 MiB. Ainda não separa bateria de uma mix.</p>
+     <div id="timing">
+      <label for="title">Título da partitura</label><input id="title" value="Estudo de bateria" maxlength="100" required>
+      <div class="fields">
+       <div><label for="bpm">BPM</label><input id="bpm" type="number" value="120" min="20" max="400" step="0.01" required></div>
+       <div><label for="origin">Tempo 1 (s)</label><input id="origin" type="number" value="0" min="0" max="900" step="0.001" required></div>
+      </div>
+      <p class="hint">Informe o BPM e o início do compasso 1. A primeira batida pode vir depois.</p>
+      <label for="bars">Compassos</label><input type="number" id="bars" value="4" min="1" max="256" required>
+      <label id="auto-wrap" class="check"><input type="checkbox" id="autobars" checked> Cobrir o WAV inteiro a partir do tempo 1</label>
+      <div id="detector-wrap"><label for="detector">Detector experimental</label><select id="detector"><option value="baseline">Padrão</option><option value="multibanda">Multibanda</option></select></div>
+     </div>
+     <button type="submit" id="process" class="primary full">Processar entrada</button>
+     <p class="hint" id="feature-note">Verificando os recursos locais…</p>
+    </form>
+   </section>
+   <section class="panel review-panel" aria-labelledby="revisao-titulo">
+    <div class="step"><span>02</span><div><h2 id="revisao-titulo">Revisão das batidas</h2><p id="source" class="source">Aguardando uma entrada.</p></div></div>
+    <div id="empty" class="empty"><div class="pulse" aria-hidden="true">♪</div><strong>Nenhuma sessão carregada</strong><p>Use “Abrir exemplo” para praticar sem microfone e sem instalar o detector.</p></div>
+    <div id="editor" hidden>
+      <div class="session-title"><label for="session-title">Título da sessão</label><input id="session-title" maxlength="100"><p id="session-meta" class="hint"></p></div>
+      <div class="metrics" id="metrics" aria-label="Resumo da revisão">
+        <div><strong id="count-keep">0</strong><span>Para exportar</span></div>
+        <div><strong id="count-review">0</strong><span>Pendentes</span></div>
+        <div><strong id="count-remove">0</strong><span>Removidas</span></div>
+      </div>
+      <details class="attach"><summary>Vincular áudio para escuta (opcional)</summary><label for="attach-audio">WAV original desta sessão</label><input type="file" id="attach-audio" accept=".wav,audio/wav"><p class="hint">Vincular apenas para tocar. Não substitui as batidas da sessão.</p></details>
+      <div id="transport" class="transport" hidden>
+        <label for="audio">Áudio original · Espaço para tocar/pausar fora dos campos</label>
+        <audio id="audio" controls preload="metadata"></audio>
+        <label class="check"><input type="checkbox" id="follow" checked> Acompanhar o compasso em reprodução</label>
+        <p id="now" class="hint">Sem posição de reprodução.</p>
+      </div>
+      <div class="grid-toolbar">
+        <h3>Grade de semicolcheias</h3>
+        <div class="bar-nav"><button type="button" id="prev" aria-label="Compasso anterior">‹</button><output id="bar-number" aria-label="Compasso em exibição"></output><button type="button" id="next" aria-label="Próximo compasso">›</button></div>
+      </div>
+      <div class="scroll track" id="track" tabindex="0" role="region" aria-label="Grade do compasso"></div>
+      <p class="hint">● Para exportar · ? Pendente · – Sem batida. A grade é uma prévia; a pauta convencional sai no PDF.</p>
+      <a class="export-shortcut" href="#export-titulo">Ir à exportação ↓</a>
+      <div class="grid-toolbar rows-toolbar">
+        <h3>Eventos editáveis</h3>
+        <label class="sr" for="view">Filtrar eventos</label><select id="view"><option value="bar">Compasso atual</option><option value="pending">Pendentes (todos)</option><option value="all">Todos os eventos</option></select>
+      </div>
+      <div class="buttons low"><button type="button" id="add">Adicionar batida</button><button type="button" id="approve-bar">Confirmar elegíveis no compasso</button><button type="button" id="undo">Desfazer edição</button></div>
+      <div class="scroll rows" tabindex="0" role="region" aria-label="Tabela de edição de eventos">
+       <table><caption class="sr">Altere a peça, posição, intensidade e decisão sem alterar a fonte.</caption>
+        <thead><tr><th scope="col">Fonte</th><th scope="col">Peça</th><th scope="col">Comp.</th><th scope="col">Pos.</th><th scope="col">Int.</th><th scope="col">Decisão</th></tr></thead>
+        <tbody id="events"></tbody>
+       </table>
+      </div>
+      <div class="pager"><button type="button" id="rows-prev" aria-label="Página anterior de eventos">←</button><span id="rows-summary"></span><button type="button" id="rows-next" aria-label="Próxima página de eventos">→</button></div>
+    </div>
+   </section>
+  </div>
+  <section class="panel export-panel" aria-labelledby="export-titulo">
+    <div class="step"><span>03</span><div><h2 id="export-titulo" tabindex="-1">Exportação</h2><p>MIDI para REAPER, MusicXML, tablatura, revisão e relatório.</p></div></div>
+    <div class="export-options"><label class="check"><input type="checkbox" id="with-pdf" disabled> Incluir pauta e tablatura em PDF</label>
+      <label class="check" id="partial-label" hidden><input type="checkbox" id="partial"> Entendo que as pendências não serão exportadas como notas</label></div>
+    <div class="buttons"><button type="button" id="session" disabled>Salvar sessão JSON</button><button type="button" id="export" class="primary" disabled>Baixar ZIP</button></div>
+  </section>
+  <div id="status" class="status" role="status" aria-live="polite" aria-atomic="true">Pronto para começar. Seus arquivos ficam neste computador.</div>
+  <div id="error" class="error" role="alert" hidden></div>
+  <footer><span>4/4 · BPM manual · Bateria isolada</span><span>Prévia experimental. Confirme a escrita pela escuta.</span></footer>
+</main>
+</body>
+</html>

@@ -32,3 +32,10 @@ Confira `batidas.mid`, `partitura.musicxml`, `tablatura.txt`, `revisao.csv` e `r
 ## Licenças
 
 O código Python da bancada está sob [Apache-2.0](LICENSE). A demo HTML é disponibilizada para avaliação nesta edição; a licença da bancada não é declarada para ela. A fonte Noto Music tem licença [SIL OFL](fontes/LICENCA-NOTO.txt). O aviso da fonte Bitstream Vera, fornecida pelo ReportLab quando instalado separadamente, está em [licencas/](licencas/bitstream-vera-license.txt). O gabarito é sintético. Não há gravações privadas, pesos de modelos nem sessões REAPER neste repositório.
+
+## Prévia local: Miranda Studio
+
+Nesta cópia de desenvolvimento, abra [ABRIR-PRIMEIRO.md](ABRIR-PRIMEIRO.md).
+O Studio usa o motor Python local para revisar e exportar; a demo HTML original continua independente.
+O guia de [decisão de plataforma](docs/DECISAO-PLATAFORMA.md) separa o produto Windows,
+o adaptador REAPER e a futura opção Android.
