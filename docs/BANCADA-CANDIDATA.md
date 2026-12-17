@@ -1,8 +1,8 @@
 # Bancada da candidata unificada
 
-Base `main` pública: `a193f79`; o commit `d0f90e7` do Studio já descende dela.
+Base histórica da `main` pública: `a193f79`; o commit `d0f90e7` do Studio já descende dela.
 A candidata agrega correções/testes nessa cadeia, preservando a demo antiga e a CLI.
-O roteiro não transforma a candidata em versão estável.
+A candidata validada `ad2cd42` foi promovida à main como prévia. O [registro de continuidade](CONTINUAR.md) contém os logs, identificação do artefato e checksum do build aprovado. O roteiro não transforma a prévia em versão estável.
 
 ## Testes reproduzíveis
 
