@@ -67,8 +67,13 @@ def check_cli(args, cwd):
                         "Origin": origin, "X-Studio-Token": token[1].decode(),
                         "Content-Type": content_type,
                     })
-                    with urlopen(req, timeout=40) as res:
-                        return res.read()
+                    from urllib.error import HTTPError
+                    try:
+                        with urlopen(req, timeout=40) as res:
+                            return res.read()
+                    except HTTPError as exc:
+                        detail = exc.read(2048).decode("utf-8", "replace")
+                        raise RuntimeError(f"{path}: HTTP {exc.code} {ascii(detail)}") from exc
 
                 wav = io.BytesIO()
                 with wave.open(wav, 'wb') as stream:
@@ -135,7 +140,8 @@ def freeze(work):
     work = Path(work)
     cmd = [sys.executable,"-m","PyInstaller","--onedir","--noconfirm","--clean","--noupx",
            "--name",NAME,"--workpath",str(work/"build"),"--specpath",str(work),
-           "--distpath",str(work/"dist"),"--paths",str(ROOT),"--collect-data","reportlab"]
+           "--distpath",str(work/"dist"),"--paths",str(ROOT),"--collect-data","reportlab",
+           "--collect-all","scipy"]
     for rel in DATA:
         cmd += ["--add-data", f"{ROOT/rel}:{Path(rel).parent.as_posix()}"]
     for module in ("mido","midi_import"):
@@ -166,6 +172,10 @@ def main():
         with local_archive.open("rb") as f:
             digest=hashlib.file_digest(f,"sha256").hexdigest()
         shutil.copy2(local_archive,artifact)
+        with artifact.open("rb") as f:
+            if hashlib.file_digest(f,"sha256").hexdigest() != digest:
+                raise RuntimeError("SHA-256 divergente na copia do ZIP")
+        print(f"SHA256 verificado: {digest}  {artifact.name}")
         (out/"SHA256SUMS.txt").write_text(f"{digest}  {artifact.name}\n",encoding="ascii")
 
 
