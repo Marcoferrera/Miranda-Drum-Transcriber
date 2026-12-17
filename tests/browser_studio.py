@@ -48,6 +48,7 @@ with Server(0) as server, tempfile.TemporaryDirectory() as tmp, sync_playwright(
             page.get_by_role("button",name="Baixar ZIP").click()
         with zipfile.ZipFile(d.value.path()) as z:
             assert "batidas.mid" in z.namelist()
+            midi_file=Path(tmp)/"retorno.mid"; midi_file.write_bytes(z.read("batidas.mid"))
             if available("reportlab","fontTools"):
                 assert "partitura.pdf" in z.namelist()
         page.get_by_role("button",name="Desfazer edição").click()
@@ -60,6 +61,13 @@ with Server(0) as server, tempfile.TemporaryDirectory() as tmp, sync_playwright(
         page.get_by_role("button",name="Processar entrada").click()
         expect(page.locator("#source")).to_contain_text("Sessão recuperada")
         expect(page.locator("#count-keep")).to_have_text("33")
+        if available("mido"):
+            page.get_by_label("Tipo de entrada").select_option("midi")
+            page.locator("#file").set_input_files(midi_file)
+            page.get_by_role("button",name="Processar entrada").click()
+            expect(page.locator("#source")).to_contain_text("MIDI GM importado")
+            expect(page.locator("#count-keep")).to_have_text("33")
+            expect(page.locator("#bar-number")).to_have_text("1 / 4")
         silent=Path(tmp)/"bateria-teste.wav";silent.write_bytes(pcm_silence(5))
         page.get_by_text("Vincular áudio para escuta (opcional)").click()
         page.get_by_label("WAV original desta sessão").set_input_files(silent)

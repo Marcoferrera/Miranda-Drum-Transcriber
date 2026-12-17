@@ -28,6 +28,7 @@ STATIC = {
 MAX_WAV = 96 * 1024**2
 MAX_JSON = 4 * 1024**2
 MAX_CSV = 1024**2
+MAX_MIDI = 2 * 1024**2
 MAX_ROWS = 4096
 MAX_SECONDS = 180
 NUMBER = re.compile(r"\d{1,4}(?:\.\d{1,6})?\Z")
@@ -252,7 +253,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_data(200, (ROOT / "studio" / file).read_bytes(), mime)
         if path == "/api/info":
             return self.json(200, {"pdf": available("reportlab", "fontTools"), "wav": available("numpy", "scipy"),
-                                   "pecas": PIECES, "max_wav_mib": MAX_WAV // 1024**2})
+                                   "midi": available("mido"), "pecas": PIECES, "max_wav_mib": MAX_WAV // 1024**2})
         return self.json(404, {"erro": "Recurso inexistente."})
 
     def do_POST(self):
@@ -260,9 +261,9 @@ class Handler(BaseHTTPRequestHandler):
                 or not secrets.compare_digest(self.headers.get("X-Studio-Token", ""), self.server.token)):
             return self.json(403, {"erro": "Abra o Studio no endereço local exibido no terminal."})
         url = urlsplit(self.path)
-        if url.path not in {"/api/example", "/api/csv", "/api/wav", "/api/export", "/api/session"}:
+        if url.path not in {"/api/example", "/api/csv", "/api/wav", "/api/midi", "/api/export", "/api/session"}:
             return self.json(404, {"erro": "Recurso inexistente."})
-        cap = MAX_WAV if url.path == "/api/wav" else MAX_CSV if url.path == "/api/csv" else MAX_JSON
+        cap = {"/api/wav":MAX_WAV,"/api/csv":MAX_CSV,"/api/midi":MAX_MIDI}.get(url.path,MAX_JSON)
         try:
             length = int(self.headers.get("Content-Length", "-1"))
         except ValueError:
@@ -292,6 +293,13 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/csv":
                 cfg = settings(values)
                 return self.json(200, {"rows": csv_rows(body, cfg), "config": cfg, "fonte": "CSV de eventos"})
+            if url.path == "/api/midi":
+                if not available("mido"):
+                    raise ValueError("Para importar MIDI, instale as dependências opcionais do guia.")
+                from midi_import import import_midi
+                rows, cfg, ignored = import_midi(body)
+                return self.json(200, {"rows": rows, "config": cfg, "fonte": "MIDI GM importado",
+                                       "ignoradas": ignored})
             if url.path == "/api/wav":
                 rows, cfg, duration = audio_rows(body, values)
                 return self.json(200, {"rows": rows, "config": cfg, "fonte": "WAV experimental", "duracao": duration})

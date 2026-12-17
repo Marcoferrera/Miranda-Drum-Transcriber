@@ -2,3 +2,4 @@ numpy
 scipy
 reportlab
 fonttools
+mido==1.3.3

@@ -5,6 +5,7 @@ const app = {info:{pecas:{},wav:false,pdf:false}, cfg:null, rows:[], undo:[], ba
 const LIMIT=4096, LIMIT_JSON=4*1024*1024, PER_PAGE=24;
 const order=["chimbal","aberto","pedal","chimbal_incerto","ride","sino","crash","caixa","bumbo"];
 const warnings={
+  nota_midi_nao_mapeada:"Nota fora do kit: selecione a peça",
   desvio_maior_25ms:"Fora da grade por mais de 25 ms", fora_dos_compassos:"Fora dos compassos definidos",
   tempo_invalido:"Tempo original inválido", peca_nao_suportada:"Peça não reconhecida",
   velocidade_invalida:"Intensidade inválida", colisao:"Duas batidas da mesma peça nessa posição",
@@ -40,19 +41,21 @@ async function call(path, body="", mime="application/octet-stream"){
 }
 function syncInputs(){
   const kind=$("type").value;
-  $("file").accept={wav:".wav,audio/wav",csv:".csv,text/csv",session:".json,application/json"}[kind];
+  $("file").accept={wav:".wav,audio/wav",midi:".mid,.midi,audio/midi",csv:".csv,text/csv",session:".json,application/json"}[kind];
   $("file-help").textContent={
     wav:"WAV PCM, até 3 min e "+(app.info.max_wav_mib||96)+" MiB. Ainda não separa bateria de uma mix.",
+    midi:"Canal GM 10, compasso 4/4 e tempo fixo. Lê o BPM do MIDI; se ausente, usa 120.",
     csv:"CSV UTF-8 com colunas segundo e peca (e intensidade opcional na coluna velocidade).",
     session:"Arquivo JSON salvo pelo Studio. O som não faz parte da sessão."
   }[kind];
-  $("timing").hidden = kind==="session"; $("auto-wrap").hidden=kind!=="wav"; $("detector-wrap").hidden=kind!=="wav";
-  for (const id of ["bpm","origin","title"]) $(id).disabled=app.busy||kind==="session";
-  $("bars").disabled=app.busy||kind==="session"||(kind==="wav"&&$("autobars").checked);
-  $("process").disabled=app.busy||(kind==="wav"&&!app.info.wav);
+  const hasTiming=kind==="wav"||kind==="csv";
+  $("timing").hidden = !hasTiming; $("auto-wrap").hidden=kind!=="wav"; $("detector-wrap").hidden=kind!=="wav";
+  for (const id of ["bpm","origin","title"]) $(id).disabled=app.busy||!hasTiming;
+  $("bars").disabled=app.busy||!hasTiming||(kind==="wav"&&$("autobars").checked);
+  $("process").disabled=app.busy||(kind==="wav"&&!app.info.wav)||(kind==="midi"&&!app.info.midi);
   $("with-pdf").disabled=app.busy||!app.info.pdf;
-  const ready=app.info.wav&&app.info.pdf;
-  $("feature-note").textContent=ready?"WAV e PDF disponíveis.":"Exemplo e CSV funcionam sem extras. "+(!app.info.wav?"WAV indisponível. ":"")+(!app.info.pdf?"PDF indisponível. ":"")+"Consulte o guia.";
+  const ready=app.info.wav&&app.info.pdf&&app.info.midi;
+  $("feature-note").textContent=ready?"WAV, MIDI e PDF disponíveis.":"Exemplo e CSV funcionam sem extras. "+(!app.info.wav?"WAV indisponível. ":"")+(!app.info.pdf?"PDF indisponível. ":"")+(!app.info.midi?"Importação MIDI indisponível. ":"")+"Consulte o guia.";
 }
 function classification(r){
   const a=normalize(r.acao);
@@ -290,15 +293,15 @@ $("source-form").addEventListener("submit",async e=>{
   e.preventDefault();
   const f=$("file").files[0], kind=$("type").value;
   if(!f||!guardReplace())return;
-  const max=kind==="wav"?(app.info.max_wav_mib||96)*1024*1024:kind==="csv"?1024*1024:LIMIT_JSON;
+  const max=kind==="wav"?(app.info.max_wav_mib||96)*1024*1024:kind==="csv"?1024*1024:kind==="midi"?2*1024*1024:LIMIT_JSON;
   if(f.size>max){fault("Arquivo acima do limite para esta prévia.");return;}
   let params=new URLSearchParams({bpm:$("bpm").value,origem:$("origin").value,
     compassos:kind==="wav"&&$("autobars").checked?"auto":$("bars").value,titulo:$("title").value,modo:$("detector").value});
   setBusy(true);announce(kind==="wav"?"Analisando o WAV localmente. Aguarde…":"Abrindo a entrada…");
   try{
-    const applied=await(await call("/api/"+kind+(kind==="session"?"":"?"+params),f)).json();
+    const applied=await(await call("/api/"+kind+(kind==="wav"||kind==="csv"?"?"+params:""),f)).json();
     load(applied,kind==="wav"?f:null);
-    announce(applied.rows.length+" batida(s) na sessão. "+(kind==="wav"?"As sugestões precisam de revisão.":"Confira o resumo antes de exportar."));
+    announce(applied.rows.length+" batida(s) na sessão. "+(kind==="wav"?"As sugestões precisam de revisão.":"Confira o resumo antes de exportar.")+(applied.ignoradas?" Notas fora do canal 10 ignoradas: "+applied.ignoradas+".":""));
     $("session-title").focus();
   }catch(e){fault(e.message);}finally{setBusy(false);}
 });

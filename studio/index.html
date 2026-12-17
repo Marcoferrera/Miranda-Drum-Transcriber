@@ -18,16 +18,16 @@
   <div class="hero">
    <div><p class="overline">BANCADA DE TRANSCRIÇÃO / PRÉVIA</p>
     <h1>Da batida<br>à partitura<span>.</span></h1>
-    <p>Abra um WAV de bateria isolada, confira as batidas e exporte a escrita. Comece pelo exemplo se quiser conhecer o fluxo sem usar seu áudio.</p>
+    <p>Abra um WAV de bateria isolada ou um MIDI, confira as batidas e exporte a escrita. Comece pelo exemplo se quiser conhecer o fluxo sem usar seu áudio.</p>
    </div>
    <aside class="hero-card"><div class="kicker">PRIMEIRO TESTE</div><strong>4 compassos<br>33 batidas conhecidas</strong><p>Exemplo sintético para validar a escrita, não o detector de áudio.</p><button id="example" class="primary" type="button">Abrir exemplo</button></aside>
   </div>
   <div class="work">
    <section class="panel input-panel" aria-labelledby="entrada-titulo">
-    <div class="step"><span>01</span><div><h2 id="entrada-titulo">Entrada</h2><p>Áudio, eventos ou uma sessão salva.</p></div></div>
+    <div class="step"><span>01</span><div><h2 id="entrada-titulo">Entrada</h2><p>Áudio, MIDI, eventos ou sessão.</p></div></div>
     <form id="source-form">
      <label for="type">Tipo de entrada</label>
-     <select id="type"><option value="wav">Bateria isolada · WAV</option><option value="csv">Eventos em segundos · CSV</option><option value="session">Sessão anterior · JSON</option></select>
+     <select id="type"><option value="wav">Bateria isolada · WAV</option><option value="midi">Bateria GM · MIDI</option><option value="csv">Eventos em segundos · CSV</option><option value="session">Sessão anterior · JSON</option></select>
      <label for="file">Arquivo local</label>
      <input type="file" id="file" accept=".wav,audio/wav" required>
      <p id="file-help" class="hint">WAV PCM, até 3 min e 96 MiB. Ainda não separa bateria de uma mix.</p>

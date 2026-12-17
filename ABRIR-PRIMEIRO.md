@@ -11,7 +11,7 @@ Não é um instalador, um plugin REAPER ou um APK. Nenhum arquivo é enviado à 
 4. Adicione uma batida para revisão, confira que o aplicativo avisa na exportação e depois use **Desfazer edição**. Baixe o ZIP. MusicXML abre num editor de partitura, e `batidas.mid` pode ser importado no REAPER usando instrumento General MIDI de bateria no canal 10.
 5. Para continuar depois, baixe **Salvar sessão JSON**. Ao reabrir, você pode vincular o mesmo áudio somente para escuta. O áudio original não está no JSON. Pressione Ctrl+C no terminal para fechar o servidor.
 
-## Ativar análise de WAV e PDFs (opcional, sem instalar globalmente)
+## Ativar análise de WAV, importação MIDI e PDFs (opcional, sem instalar globalmente)
 
 No PowerShell nesta pasta:
 
@@ -33,12 +33,22 @@ use o exemplo sintético ou um CSV e deixe o PDF desmarcado.
 - O áudio original fica intacto. **Espaço** toca/pausa fora dos campos de formulário e dos controles nativos; a grade acompanha o áudio quando a opção está marcada. Você pode pular para outro compasso. A grade é rítmica; a pauta de cinco linhas fica no PDF.
 - Baixe o ZIP de saída com `batidas.mid`, `partitura.musicxml`, `tablatura.txt`, `revisao.csv` e `relatorio.json`. Se PDF estiver ativado, inclui `partitura.pdf` (pauta) e `tablatura.pdf`. A exportação parcial exige autorização explícita e preserva pendências no CSV sem convertê-las em notas.
 
+## Fluxo MIDI editado → pauta
+
+Escolha **Bateria GM · MIDI** para abrir um MIDI do Studio ou da DAW. Use o canal GM 10,
+4/4, BPM constante e MIDI tipo 0 ou 1 (PPQ). O BPM vem do arquivo; sem um evento de andamento,
+o padrão MIDI é 120 BPM. As notas da bateria conhecidas podem ser exportadas; as desconhecidas,
+colisões da mesma peça e desvios maiores que 25 ms ficam em revisão. Notas de outros canais
+não viram bateria. Se faltar um desses requisitos, o Studio informa o motivo em vez de adivinhar.
+
 ## Validação e limites
 
 - `python -m unittest discover -s tests -v` executa a bancada e o servidor local com dados fictícios, incluindo áudio sintético e silêncio se NumPy/SciPy estiverem disponíveis.
 - `python tests/browser_studio.py` é um teste opcional: exige Playwright e um Chromium compatível (defina `CHROMIUM_EXE` para usar um executável já disponível).
 - Resultados de escrita são separados de acurácia acústica. Não há teste físico no Acer, REAPER sincronizado com a DAW, microfone, aparelho Android ou leitor de tela nesta prévia. Não substitua o seu projeto real pelo exemplo.
 - Leia `docs/DECISAO-PLATAFORMA.md` antes de escolher REAPER/Windows/Android.
+
+Veja também o [roteiro da candidata](docs/ROTEIRO-STUDIO.md) e a [bancada](docs/BANCADA-CANDIDATA.md).
 
 Base do código público: `a193f7964230fcad0c0f185ef04291e385fbb50d`.
 A correção de chimbal pendente foi trazida do PR público #1 para esta cópia de trabalho;

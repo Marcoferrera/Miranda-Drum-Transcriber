@@ -76,7 +76,7 @@ def read_detections(path, bpm, origin, bars, allow_negative=False):
                 row["desvio_ms"] = f"{float(deviation):+.3f}"
                 if abs(deviation) > 25:
                     warnings.append("desvio_maior_25ms")
-                if not 0 <= step < bars * 16:
+                if not 0 <= relative < bars * 16 or not 0 <= step < bars * 16:
                     warnings.append("fora_dos_compassos")
                 else:
                     row.update(compasso=step // 16 + 1, semicolcheia=step % 16 + 1)
