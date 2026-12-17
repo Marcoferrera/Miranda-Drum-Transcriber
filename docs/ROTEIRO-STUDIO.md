@@ -1,10 +1,10 @@
 # Roteiro de integração do Studio
 
 O desktop Windows é o primeiro produto. A CLI, a demo HTML histórica e o Studio
-podem conviver na mesma main: o Studio reaproveita a bancada Python sem trocar
+convivem na mesma main: o Studio reaproveita a bancada Python sem trocar
 ou apagar a demo. O laboratório experimental do REAPER continua separado e privado.
 
-## Implementado na candidata, não na main
+## Implementado na main como prévia
 
 - Studio local: WAV mono/estéreo isolado, dados conhecidos por CSV, sessão JSON, revisão, reprodução alinhada, pauta/tablatura em PDF, MusicXML e MIDI.
 - Importação de MIDI GM 4/4 de tempo fixo, canal 10. O fluxo pode reabrir o MIDI do Studio ou importar MIDI revisado da DAW sem usar o detector de áudio novamente.
@@ -22,9 +22,9 @@ ou apagar a demo. O laboratório experimental do REAPER continua separado e priv
 | 4 | Importação por stem + comparação com separador | Comparar áudio isolado anotado com resultado da separação de uma mix; medir latência, acurácia e RAM no Acer. O separador só entra como opção com benefício demonstrado. |
 | 5 | Android para revisão/visualização | Abrir MIDI/partitura e sessão com seletor de arquivos do Android; validar uso com tecnologia assistiva e num aparelho real antes de considerar detector móvel. |
 
-## Antes de promover
+## Antes de promover novas etapas
 
-1. Validar o código e o artefato selecionado em branch candidata.
+1. Validar o código e o artefato selecionado em branch candidata (a prévia inicial passou; veja [CONTINUAR.md](CONTINUAR.md)).
 2. Testar no Windows: extrair, abrir, carregar exemplo, reimportar MIDI, exportar PDF e reabrir sessão.
 3. Após sua aprovação, integrar a branch na main sem apagar históricos. Marcar como prévia, não como versão estável.
 4. Só lançar versão estável depois de validar instalação, escuta, acessibilidade em dispositivo e limites documentados.
