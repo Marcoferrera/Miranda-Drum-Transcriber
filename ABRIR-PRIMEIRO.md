@@ -1,6 +1,6 @@
 # Miranda Drum Transcriber Studio · Prévia de desenvolvimento
 
-Esta pasta contém o código da edição pública mais uma interface local experimental.
+Esta pasta contém o código completo da edição pública, incluindo a prévia Studio. O [registro de continuidade](docs/CONTINUAR.md) aponta o último pacote Windows validado e como recriá-lo.
 Não é um instalador, um plugin REAPER ou um APK. Nenhum arquivo é enviado à internet pelo aplicativo.
 
 ## Teste rápido no Windows
@@ -50,7 +50,6 @@ não viram bateria. Se faltar um desses requisitos, o Studio informa o motivo em
 
 Veja também o [roteiro da candidata](docs/ROTEIRO-STUDIO.md) e a [bancada](docs/BANCADA-CANDIDATA.md).
 
-Base do código público: `a193f7964230fcad0c0f185ef04291e385fbb50d`.
-A correção de chimbal pendente foi trazida do PR público #1 para esta cópia de trabalho;
-isso não significa que o PR já tenha sido aceito na main. A demo HTML antiga permanece
+Base histórica do código público: `a193f7964230fcad0c0f185ef04291e385fbb50d`.
+A main recebeu a prévia validada `ad2cd42` e contém a correção funcional de chimbal pendente. O PR #1 tem histórico próprio. A demo HTML antiga permanece
 intacta e com seus termos originais. Veja o LICENSE e os avisos de fontes em seus diretórios.
